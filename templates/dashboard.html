@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ month_label }} | Kharcha{% endblock %}
+{% block body %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">₹</span>Kharcha</a>
+  <div class="who">
+    <span>{{ "Demo account" if current_user.is_demo else current_user.email }}</span>
+    <a href="{{ url_for('logout') }}">Log out</a>
+  </div>
+</header>
+
+<main class="page">
+  {% if current_user.is_demo %}
+    <div class="demo-note">You're using a demo account with sample data, deleted after 2 days.
+      <a href="{{ url_for('register') }}">Create your own account</a> to keep real records.</div>
+  {% endif %}
+
+  <div class="layout">
+    <section class="area-hero">
+      <nav class="month-nav" aria-label="Choose month">
+        <a class="icon-btn" href="{{ url_for('dashboard', month=prev_month) }}" aria-label="Previous month">‹</a>
+        <span class="month-title">{{ month_label }}</span>
+        {% if has_next %}
+          <a class="icon-btn" href="{{ url_for('dashboard', month=next_month) }}" aria-label="Next month">›</a>
+        {% else %}
+          <span class="icon-btn disabled" aria-hidden="true">›</span>
+        {% endif %}
+        <a class="export" href="{{ url_for('export', month=month) }}">Export CSV</a>
+      </nav>
+
+      <p class="total num">{{ total|inr }}</p>
+      <p class="total-sub">
+        {% if count %}spent across {{ count }} expense{{ "" if count == 1 else "s" }}
+        {% else %}Nothing logged for this month yet{% endif %}
+      </p>
+
+      {% if cats %}
+        <div class="ribbon" role="img" aria-label="Spending split by category">
+          {% for c in cats %}
+            <span class="seg" style="--w:{{ '%.2f'|format(c.pct) }};--c:{{ c.color }}" title="{{ c.name }}: {{ c.amount|inr }}"></span>
+          {% endfor %}
+        </div>
+        <ul class="legend">
+          {% for c in cats %}
+            <li><span class="dot" style="--c:{{ c.color }}"></span>{{ c.name }}
+              <span class="amt num">{{ c.amount|inr }}</span>
+              <span class="pct num">{{ c.pct|round|int }}%</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="ribbon-empty" aria-hidden="true"></div>
+      {% endif %}
+
+      <div class="stats">
+        <div class="stat"><b class="num">{{ prev_total|inr }}</b><span>Last month</span></div>
+        <div class="stat"><b class="num">{{ avg|inr(0) }}</b><span>Average per day</span></div>
+        <div class="stat"><b>{{ top }}</b><span>Biggest category</span></div>
+      </div>
+    </section>
+
+    <aside class="area-form panel">
+      <h2 class="section-title">Add an expense</h2>
+      <form method="POST" action="{{ url_for('add') }}">
+        <label class="field">
+          <span class="label">Amount</span>
+          <span class="amount-wrap"><b>₹</b>
+            <input type="number" name="amount" inputmode="decimal" step="0.01" min="0.01" placeholder="0" required>
+          </span>
+        </label>
+        <label class="field">
+          <span class="label">What was it for?</span>
+          <input type="text" name="title" maxlength="100" placeholder="Lunch at the canteen" required>
+        </label>
+        <fieldset class="field">
+          <legend class="label">Category</legend>
+          <div class="chips">
+            {% for name, color in categories.items() %}
+              <label class="chip" style="--c:{{ color }}">
+                <input type="radio" name="category" value="{{ name }}" {{ "checked" if loop.first }}>
+                <span>{{ name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <label class="field">
+          <span class="label">Date</span>
+          <input type="date" name="spent_on" value="{{ default_date }}" required>
+        </label>
+        <button class="btn" type="submit">Add expense</button>
+      </form>
+    </aside>
+
+    <section class="area-bars panel">
+      <h2 class="section-title">Day by day</h2>
+      {% if total > 0 %}
+        <div class="bars" role="img" aria-label="Daily spending for {{ month_label }}">
+          {% for b in bars %}
+            <div class="bar{{ ' today' if b.is_today }}{{ ' zero' if b.amount == 0 }}" title="{{ b.label }}: {{ b.amount|inr }}"><i style="--h:{{ '%.1f'|format(b.pct) }}%"></i></div>
+          {% endfor %}
+        </div>
+        <div class="bar-labels" aria-hidden="true">
+          {% for b in bars %}<span>{{ b.day if b.day in (1, 5, 10, 15, 20, 25, 30) else "" }}</span>{% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Your daily chart shows up here once you add an expense.</p>
+      {% endif %}
+    </section>
+
+    <section class="area-list panel">
+      <h2 class="section-title">Expenses</h2>
+      {% for g in groups %}
+        <div class="day-head"><span>{{ g.label }}</span><small class="num">{{ g.total|inr }}</small></div>
+        <ul class="rows">
+          {% for e in g.entries %}
+            <li class="row">
+              <span class="dot" style="--c:{{ colors.get(e.category, '#868E96') }}"></span>
+              <span class="what"><b>{{ e.title }}</b><small>{{ e.category }}</small></span>
+              <span class="amt num">{{ e.amount|inr }}</span>
+              <form method="POST" action="{{ url_for('delete', expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
+                <button class="del" type="submit" aria-label="Delete {{ e.title }}">×</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty"><b>No expenses in {{ month_label }} yet</b>Add your first one with the form.</div>
+      {% endfor %}
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Built by Bharat Yadav. <a href="https://github.com/Bharatrao04">View the source on GitHub</a></footer>
+{% endblock %}

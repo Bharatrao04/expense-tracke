@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create your account" if mode == "register" else "Log in" }} | Kharcha{% endblock %}
+{% block body %}
+<main class="auth">
+  <section class="auth-hero">
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark">₹</span>Kharcha</a>
+    <div>
+      <h1>Know where your money goes.</h1>
+      <p>Log each spend in a few seconds, see your whole month at a glance, and export it whenever you need it.</p>
+    </div>
+    <div class="sample" aria-hidden="true">
+      <div class="small">A sample month</div>
+      <div class="big num">₹18,450</div>
+      <div class="ribbon">
+        <span class="seg" style="--w:38;--c:#E8590C"></span>
+        <span class="seg" style="--w:27;--c:#7048E8"></span>
+        <span class="seg" style="--w:14;--c:#1C7ED6"></span>
+        <span class="seg" style="--w:12;--c:#D6336C"></span>
+        <span class="seg" style="--w:9;--c:#0C8599"></span>
+      </div>
+      <ul class="legend">
+        <li><span class="dot" style="--c:#E8590C"></span>Food<span class="pct num">38%</span></li>
+        <li><span class="dot" style="--c:#7048E8"></span>Rent<span class="pct num">27%</span></li>
+        <li><span class="dot" style="--c:#1C7ED6"></span>Travel<span class="pct num">14%</span></li>
+        <li><span class="dot" style="--c:#D6336C"></span>Shopping<span class="pct num">12%</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-card">
+      {% if mode == "register" %}
+        <h2>Create your account</h2>
+        <p class="muted">Free, and it takes under a minute.</p>
+      {% else %}
+        <h2>Welcome back</h2>
+        <p class="muted">Log in to see your expenses.</p>
+      {% endif %}
+
+      <form method="POST">
+        <label class="field">
+          <span class="label">Email</span>
+          <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+        </label>
+        <label class="field">
+          <span class="label">Password</span>
+          <input type="password" name="password" minlength="6"
+                 autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                 placeholder="At least 6 characters" required>
+        </label>
+        <button class="btn" type="submit">{{ "Create account" if mode == "register" else "Log in" }}</button>
+      </form>
+
+      <div class="divider">or</div>
+      <form method="POST" action="{{ url_for('demo') }}">
+        <button class="btn secondary" type="submit">Try it with sample data</button>
+      </form>
+      <p class="fine">No sign-up needed. Sample data is deleted after 2 days.</p>
+
+      <p class="switch">
+        {% if mode == "register" %}Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        {% else %}New to Kharcha? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}
+      </p>
+    </div>
+  </section>
+</main>
+{% endblock %}
