@@ -2,7 +2,7 @@
 
 A multi-user expense tracker that shows you where your money goes. Log a spend in seconds, see your month as a colour-coded spending ribbon, and export it to CSV.
 
-**Live demo:** https://Kharcha.onrender.com
+**Live demo:** https://expense-tracke-3wyk.onrender.com
 Click **Try it with sample data** on the login page to explore without signing up.
 (Hosted on a free plan, so the first load can take up to 50 seconds.)
 
@@ -26,7 +26,7 @@ Python, Flask, Flask-Login, SQLAlchemy, PostgreSQL (Neon), Render. The charts ar
 
 ## Run it locally
 ```bash
-git clone https://github.com/Bharatrao04/expense-tracker.git
+git clone https://github.com/Bharatrao04/expense-tracke.git
 cd expense-tracker
 python -m venv venv
 venv\Scripts\activate        # Mac/Linux: source venv/bin/activate
